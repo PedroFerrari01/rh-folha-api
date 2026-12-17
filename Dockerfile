@@ -14,4 +14,5 @@ USER app
 WORKDIR /app
 COPY --from=build /app/target/rh-folha-api-*.jar app.jar
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# limita o heap à memória do container (o plano grátis do Render tem 512 MB)
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=70", "-jar", "app.jar"]

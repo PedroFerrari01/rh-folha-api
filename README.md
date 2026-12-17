@@ -1,5 +1,7 @@
 # RH Folha API
 
+[![CI](https://github.com/PedroFerrari01/rh-folha-api/actions/workflows/ci.yml/badge.svg)](https://github.com/PedroFerrari01/rh-folha-api/actions/workflows/ci.yml)
+
 API REST de RH e folha de pagamento, em **Java 25 + Spring Boot 4 + MySQL**, com autenticação **JWT**, documentação **Swagger** e testes de integração contra um MySQL real (**Testcontainers**).
 
 É a evolução do [RH Folha desktop](https://github.com/PedroFerrari01/Rh-Folha) (Swing + JDBC): o mesmo domínio e o mesmo cálculo de INSS/IRRF, agora como serviço HTTP.
@@ -34,6 +36,20 @@ curl -s -X POST localhost:8080/api/folhas -H "Authorization: Bearer $TOKEN" \
 ```
 
 O banco já nasce com 4 departamentos, 5 cargos e 6 funcionários fictícios (migração `V2`).
+
+## Deploy (Render + MySQL gerenciado)
+
+O `render.yaml` cria o serviço a partir do `Dockerfile`. O Render não tem MySQL no plano grátis, então o banco fica num MySQL gerenciado (por exemplo o plano gratuito da Aiven):
+
+1. No MySQL, crie um banco e um usuário só para a API (o Flyway precisa criar as tabelas):
+   ```sql
+   CREATE DATABASE rh_folha CHARACTER SET utf8mb4;
+   CREATE USER 'rhfolha_app'@'%' IDENTIFIED BY '<senha forte>';
+   GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX, REFERENCES ON rh_folha.* TO 'rhfolha_app'@'%';
+   ```
+2. No Render: **New → Blueprint**, escolha este repositório e preencha as variáveis que ele pedir
+   (`DB_URL` no formato `jdbc:mysql://HOST:PORTA/rh_folha?sslMode=REQUIRED`, `DB_USUARIO`, `DB_SENHA`, `JWT_SEGREDO` com 32+ caracteres e os usuários e senhas de RH e de consulta).
+3. No plano grátis o serviço dorme sem visitas; a primeira chamada depois disso leva cerca de um minuto.
 
 ## Segurança
 

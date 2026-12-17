@@ -1,0 +1,25 @@
+# Blueprint do Render: cria o serviço web a partir do Dockerfile.
+# As variáveis marcadas com sync:false o Render pede na hora de criar (nada de segredo aqui no Git).
+services:
+  - type: web
+    name: rh-folha-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /v3/api-docs
+    envVars:
+      - key: DB_URL          # ex.: jdbc:mysql://HOST:PORTA/rh_folha?sslMode=REQUIRED
+        sync: false
+      - key: DB_USUARIO
+        sync: false
+      - key: DB_SENHA
+        sync: false
+      - key: JWT_SEGREDO     # texto aleatório com 32+ caracteres
+        sync: false
+      - key: RH_USUARIO
+        sync: false
+      - key: RH_SENHA
+        sync: false
+      - key: CONSULTA_USUARIO
+        sync: false
+      - key: CONSULTA_SENHA
+        sync: false
