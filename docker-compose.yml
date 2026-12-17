@@ -1,0 +1,39 @@
+# Sobe o MySQL e a API juntos:  docker compose up --build
+# Precisa de um arquivo .env (copie o .env.example). Sem ele, o compose recusa subir.
+services:
+  banco:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_SENHA:?defina no .env}
+      MYSQL_DATABASE: rh_folha
+      MYSQL_USER: ${DB_USUARIO:?defina no .env}
+      MYSQL_PASSWORD: ${DB_SENHA:?defina no .env}
+    volumes:
+      - dados-mysql:/var/lib/mysql
+    healthcheck:
+      # testa pela rede (127.0.0.1): na primeira subida o MySQL abre antes um servidor temporário só por socket
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: .
+    restart: on-failure
+    depends_on:
+      banco:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: jdbc:mysql://banco:3306/rh_folha
+      DB_USUARIO: ${DB_USUARIO}
+      DB_SENHA: ${DB_SENHA}
+      JWT_SEGREDO: ${JWT_SEGREDO:?defina no .env}
+      RH_USUARIO: ${RH_USUARIO:?defina no .env}
+      RH_SENHA: ${RH_SENHA:?defina no .env}
+      CONSULTA_USUARIO: ${CONSULTA_USUARIO:?defina no .env}
+      CONSULTA_SENHA: ${CONSULTA_SENHA:?defina no .env}
+
+volumes:
+  dados-mysql:
